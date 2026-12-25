@@ -23,13 +23,14 @@ stop_color "$target"
 APP_COLOR="$target" APP_VERSION="$version" PORT="$port" \
   nohup python3 app/app.py > "$RUNTIME/$target.log" 2>&1 &
 echo $! > "$RUNTIME/$target.pid"
-echo "$version" > "$RUNTIME/$target.version"
 
 if ! scripts/healthcheck.sh "$port"; then
   echo "new version is not healthy, keeping $current live" >&2
   stop_color "$target"
+  rm -f "$RUNTIME/$target.version"
   exit 1
 fi
+echo "$version" > "$RUNTIME/$target.version"
 
 write_upstream "$target"
 echo "$target" > "$RUNTIME/active"
